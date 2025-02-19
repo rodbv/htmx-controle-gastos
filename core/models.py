@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models import Sum, Case, When, DecimalField
 
 
 class Ledger(models.Model):
@@ -21,6 +22,33 @@ class Ledger(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.amount}"
+
+    @property
+    def type_badge(self):
+        return "Crédito" if self.type == "CREDIT" else "Débito"
+
+    @property
+    def amount_display(self):
+        return (
+            f"{self.amount:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        )
+
+    @classmethod
+    def get_balance(cls, user):
+        balance = (
+            cls.objects.filter(user=user).aggregate(
+                balance=Sum(
+                    Case(
+                        When(type="CREDIT", then="amount"),
+                        When(type="DEBIT", then=-1 * models.F("amount")),
+                        default=0,
+                        output_field=DecimalField(),
+                    )
+                )
+            )["balance"]
+            or 0
+        )
+        return balance
 
     class Meta:
         ordering = ["-timestamp"]

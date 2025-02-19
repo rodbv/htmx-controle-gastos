@@ -12,6 +12,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "djlint>=1.36.4",
     "pytest-sugar>=1.0.0",
     "pytest-watch>=4.2.0",
 ]
