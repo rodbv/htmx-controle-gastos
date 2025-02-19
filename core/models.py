@@ -1,9 +1,11 @@
-from django.db import models
 from django.contrib.auth.models import User
-from django.db.models import Sum, Case, When, DecimalField
+from django.db import models
+from django.db.models import Case, DecimalField, Sum, When
 
 
 class Ledger(models.Model):
+    """Model for financial ledger entries."""
+
     TRANSACTION_TYPES = [
         ("CREDIT", "Credit"),
         ("DEBIT", "Debit"),
@@ -25,16 +27,19 @@ class Ledger(models.Model):
 
     @property
     def type_badge(self):
+        """Return the display text for transaction type."""
         return "Crédito" if self.type == "CREDIT" else "Débito"
 
     @property
     def amount_display(self):
+        """Return formatted amount in Brazilian currency format."""
         return (
             f"{self.amount:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
         )
 
     @classmethod
     def get_balance(cls, user):
+        """Calculate total balance for a user."""
         balance = (
             cls.objects.filter(user=user).aggregate(
                 balance=Sum(

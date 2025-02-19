@@ -1,10 +1,13 @@
 from django.contrib import admin
 from django.utils.formats import date_format
+
 from .models import Ledger
 
 
 @admin.register(Ledger)
 class LedgerAdmin(admin.ModelAdmin):
+    """Admin configuration for Ledger model."""
+
     list_display = (
         "user",
         "title",
@@ -19,6 +22,7 @@ class LedgerAdmin(admin.ModelAdmin):
     date_hierarchy = "timestamp"
 
     def formatted_timestamp(self, obj):
+        """Format timestamp in consistent format."""
         return date_format(obj.timestamp, format="Y-m-d H:i")
 
     formatted_timestamp.short_description = "Date"
@@ -43,6 +47,7 @@ class LedgerAdmin(admin.ModelAdmin):
     type_badge.short_description = "Type"
 
     def description_short(self, obj):
+        """Return truncated description."""
         return (
             obj.description[:50] + "..."
             if len(obj.description) > 50
@@ -52,12 +57,14 @@ class LedgerAdmin(admin.ModelAdmin):
     description_short.short_description = "Description"
 
     def get_queryset(self, request):
+        """Filter queryset to show only user's entries unless superuser."""
         qs = super().get_queryset(request)
         if not request.user.is_superuser:
             return qs.filter(user=request.user)
         return qs
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        """Set and lock user field for non-superusers."""
         if db_field.name == "user" and not request.user.is_superuser:
             kwargs["initial"] = request.user
             kwargs["disabled"] = True
