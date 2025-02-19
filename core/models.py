@@ -4,8 +4,8 @@ from django.contrib.auth.models import User
 
 class Ledger(models.Model):
     TRANSACTION_TYPES = [
-        ("CREDIT", "Income/Credit"),
-        ("DEBIT", "Expense/Debit"),
+        ("CREDIT", "Credit"),
+        ("DEBIT", "Debit"),
     ]
 
     user = models.ForeignKey(
