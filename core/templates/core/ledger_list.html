@@ -119,13 +119,4 @@
     document.querySelector('input[type="datetime-local"]').removeAttribute('placeholder');
 </script>
 <script src="{% static 'js/alpine.min.js' %}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (typeof Alpine === 'undefined') {
-            console.error('Alpine.js not loaded!');
-        } else {
-            console.log('Alpine.js is available');
-        }
-    });
-</script>
 {% endblock extra_js %}
