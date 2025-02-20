@@ -34,7 +34,13 @@ uv python manage.py migrate
 uv python manage.py createsuperuser
 ```
 
-3. Run server:
+3. Setup pre-commit:
+```bash
+pre-commit install  # Install git hooks
+pre-commit run --all-files  # Run on all files
+```
+
+4. Run server:
 ```bash
 uv python manage.py runserver
 ```
@@ -65,6 +71,17 @@ uv python -m pytest
 - Light green theme for financial context
 - Single-line form for quick data entry
 - Responsive table for transaction history
+
+## Code Quality
+
+The project uses pre-commit to maintain code quality:
+
+- Automatic formatting with ruff
+- Import sorting with isort
+- Python syntax updating with pyupgrade
+- Unused code removal with autoflake
+- YAML, JSON and TOML file checking
+- Line ending normalization
 
 ---
 Created for Python Floripa #83 meetup
