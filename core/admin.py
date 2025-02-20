@@ -1,25 +1,34 @@
 from django.contrib import admin
+from django.forms import ModelForm
 from django.utils.formats import date_format
 
 from .models import Ledger
+
+
+class LedgerAdminForm(ModelForm):
+    class Meta:
+        model = Ledger
+        fields = ["timestamp", "title", "type", "amount"]
 
 
 @admin.register(Ledger)
 class LedgerAdmin(admin.ModelAdmin):
     """Admin configuration for Ledger model."""
 
-    list_display = (
-        "user",
-        "title",
-        "amount_display",
-        "type_badge",
-        "formatted_timestamp",
-        "description_short",
-    )
-    list_filter = ("type", "user", "timestamp")
-    search_fields = ("title", "description", "user__username")
-    readonly_fields = ("created_at", "updated_at")
+    form = LedgerAdminForm
+    list_display = ("timestamp", "title", "type", "amount", "user")
+    list_filter = ("type", "user")
+    search_fields = ("title",)
     date_hierarchy = "timestamp"
+    ordering = ("-timestamp",)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("user")
+
+    def save_model(self, request, obj, form, change):
+        if not change:  # Only set user on creation
+            obj.user = request.user
+        super().save_model(request, obj, form, change)
 
     def formatted_timestamp(self, obj):
         """Format timestamp in consistent format."""
@@ -55,13 +64,6 @@ class LedgerAdmin(admin.ModelAdmin):
         )
 
     description_short.short_description = "Description"
-
-    def get_queryset(self, request):
-        """Filter queryset to show only user's entries unless superuser."""
-        qs = super().get_queryset(request)
-        if not request.user.is_superuser:
-            return qs.filter(user=request.user)
-        return qs
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         """Set and lock user field for non-superusers."""
