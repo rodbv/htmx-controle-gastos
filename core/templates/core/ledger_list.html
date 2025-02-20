@@ -15,15 +15,12 @@
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <div class="container" role="document">
-        <header class="d-flex justify-content-between align-items-center mb-4" role="banner">
+    <div class="container">
+        <header class="d-flex justify-content-between align-items-center mb-4">
             <h1>💸 Controle Financeiro</h1>
-            <aside class="balance-box" aria-label="Saldo atual">
-                <div class="balance-label" id="balance-label">Saldo 💰</div>
-                <output
-                    class="balance-value {% if balance >= 0 %}credit{% else %}debit{% endif %}"
-                    aria-labelledby="balance-label"
-                >
+            <aside class="balance-box">
+                <div class="balance-label">Saldo 💰</div>
+                <output class="balance-value {% if balance >= 0 %}credit{% else %}debit{% endif %}">
                     {% if balance < 0 %}({% endif %}
                     {{ balance|format_currency }}
                     {% if balance < 0 %}){% endif %}
@@ -32,9 +29,9 @@
         </header>
 
         <main id="main-content">
-            <form method="post" class="form-card" aria-label="Adicionar transação">
+            <form method="post" class="form-card">
                 {% csrf_token %}
-                <div class="form-row" role="group" aria-label="Formulário de transação">
+                <div class="form-row">
                     <div class="form-group">
                         <label class="form-label" for="{{ form.title.id_for_label }}">Título</label>
                         {{ form.title|attr:"class:form-control" }}
@@ -57,9 +54,8 @@
                 </div>
             </form>
 
-            <section aria-label="Lista de transações">
-                <table class="table table-striped mb-0" aria-label="Histórico de transações">
-                    <caption class="visually-hidden">Lista de transações financeiras</caption>
+            <section>
+                <table class="table table-striped mb-0">
                     <thead>
                         <tr>
                             <th class="col-date" scope="col">Data</th>
@@ -74,7 +70,7 @@
                             <td>{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
                             <td>{{ entry.title }}</td>
                             <td>{{ entry.type_badge }}</td>
-                            <td class="text-end {{ entry.type|lower }}" aria-label="{% if entry.type == 'DEBIT' %}Débito{% else %}Crédito{% endif %} de {{ entry.amount_display }}">
+                            <td class="text-end {{ entry.type|lower }}">
                                 {{ entry.amount_display }}
                             </td>
                         </tr>
