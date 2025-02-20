@@ -1,99 +1,131 @@
 {% extends "core/base.html" %}
 {% load core_extras %}
 {% load partials %}
+{% load static %}
 
-<!-- Add this in the head section via base.html or here -->
+{% block extra_head %}
+<!-- Material Icons -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0">
-
-{% block header_extra %}
-    <div hx-get="{% url 'get_balance' %}"
-         hx-trigger="balance-update from:body"
-         hx-swap="innerHTML">
-        {% partialdef balance_display inline %}
-            <div class="balance-label">Saldo 💰</div>
-            <output class="balance-value {% if balance >= 0 %}credit{% else %}debit{% endif %}">
-                {% if balance < 0 %}({% endif %}
-                {{ balance|format_currency }}
-                {% if balance < 0 %}){% endif %}
-            </output>
-        {% endpartialdef %}
-    </div>
-{% endblock %}
+<!-- Custom styles -->
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+{% endblock extra_head %}
 
 {% block content %}
-<form method="post" class="form-card"
-    hx-post="{% url 'ledger_list' %}"
-    hx-target="tbody"
-    hx-swap="afterbegin"
-    hx-trigger="submit"
-    hx-on::after-request="if(event.detail.successful) { this.reset(); this.querySelector('#{{ form.title.id_for_label }}').focus(); }"
->
-    {% csrf_token %}
-    <div class="form-row">
-        <div class="form-group">
-            <label class="form-label" for="{{ form.title.id_for_label }}">Título</label>
-            {{ form.title|attr:"class:form-control,autofocus:true" }}
-        </div>
-        <div class="form-group">
-            <label class="form-label" for="{{ form.amount.id_for_label }}">Valor</label>
-            {{ form.amount|attr:"class:form-control" }}
-        </div>
-        <div class="form-group">
-            <label class="form-label" for="{{ form.type.id_for_label }}">Tipo</label>
-            {{ form.type|attr:"class:form-select" }}
-        </div>
-        <div class="form-group">
-            <label class="form-label" for="{{ form.timestamp.id_for_label }}">Data</label>
-            {{ form.timestamp|attr:"class:form-control" }}
-        </div>
-        <div class="form-group">
-            <button type="submit" class="btn btn-primary w-100">Adicionar</button>
+<div x-data="{ readOnly: false }" x-cloak>
+    <!-- Header with title and balance -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>💸 Controle Financeiro</h1>
+
+        <div hx-get="{% url 'get_balance' %}"
+             hx-trigger="balance-update from:body"
+             hx-swap="innerHTML">
+            {% partialdef balance_display inline %}
+                <div class="balance-label">Saldo 💰</div>
+                <output class="balance-value {% if balance >= 0 %}credit{% else %}debit{% endif %}">
+                    {% if balance < 0 %}({% endif %}
+                    {{ balance|format_currency }}
+                    {% if balance < 0 %}){% endif %}
+                </output>
+            {% endpartialdef %}
         </div>
     </div>
-</form>
 
-<section>
-    <table class="table table-striped mb-0">
-        <thead>
-            <tr>
-                <th class="col-date" scope="col">Data</th>
-                <th scope="col">Título</th>
-                <th class="col-type" scope="col">Tipo</th>
-                <th class="col-amount text-end" scope="col">Valor</th>
-                <th class="col-actions text-end" scope="col">Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for entry in ledger_entries %}
-                {% partialdef transaction_row inline %}
-                    <tr>
-                        <td>{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
-                        <td>{{ entry.title }}</td>
-                        <td>{{ entry.type_badge }}</td>
-                        <td class="text-end {{ entry.type|lower }}">
-                            {{ entry.amount_display }}
-                        </td>
-                        <td class="text-end">
-                            <button class="btn btn-icon"
-                                    hx-delete="{% url 'delete_transaction' entry.pk %}"
-                                    hx-target="closest tr"
-                                    hx-swap="delete"
-                                    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-                                    hx-confirm="Tem certeza que deseja excluir esta transação?"
-                                    title="Excluir">
-                                <span class="material-symbols-rounded">delete_outline</span>
-                            </button>
-                        </td>
-                    </tr>
-                {% endpartialdef %}
-            {% endfor %}
-        </tbody>
-    </table>
-</section>
-{% endblock %}
+    <!-- Mode toggle -->
+    <div class="d-flex justify-content-end mb-3">
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="readOnlySwitch"
+                   x-model="readOnly">
+            <label class="form-check-label" for="readOnlySwitch">
+                <span x-text="readOnly ? 'Modo Leitura' : 'Modo Edição'"></span>
+            </label>
+        </div>
+    </div>
+
+    <form method="post" class="form-card"
+        x-show="!readOnly"
+        hx-post="{% url 'ledger_list' %}"
+        hx-target="tbody"
+        hx-swap="afterbegin"
+        hx-trigger="submit"
+        hx-on::after-request="if(event.detail.successful) { this.reset(); this.querySelector('#{{ form.title.id_for_label }}').focus(); }"
+    >
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="{{ form.title.id_for_label }}">Título</label>
+                {{ form.title|attr:"class:form-control,autofocus:true" }}
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.amount.id_for_label }}">Valor</label>
+                {{ form.amount|attr:"class:form-control" }}
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.type.id_for_label }}">Tipo</label>
+                {{ form.type|attr:"class:form-select" }}
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.timestamp.id_for_label }}">Data</label>
+                {{ form.timestamp|attr:"class:form-control" }}
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary w-100">Adicionar</button>
+            </div>
+        </div>
+    </form>
+
+    <section>
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th class="col-date" scope="col">Data</th>
+                    <th scope="col">Título</th>
+                    <th class="col-type" scope="col">Tipo</th>
+                    <th class="col-amount text-end" scope="col">Valor</th>
+                    <th class="col-actions text-end" scope="col" x-show="!readOnly">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in ledger_entries %}
+                    {% partialdef transaction_row inline %}
+                        <tr>
+                            <td>{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
+                            <td>{{ entry.title }}</td>
+                            <td>{{ entry.type_badge }}</td>
+                            <td class="text-end {{ entry.type|lower }}">
+                                {{ entry.amount_display }}
+                            </td>
+                            <td class="text-end" x-show="!readOnly">
+                                <button class="btn btn-icon"
+                                        hx-delete="{% url 'delete_transaction' entry.pk %}"
+                                        hx-target="closest tr"
+                                        hx-swap="delete"
+                                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                                        hx-confirm="Tem certeza que deseja excluir esta transação?"
+                                        title="Excluir">
+                                    <span class="material-symbols-rounded">delete_outline</span>
+                                </button>
+                            </td>
+                        </tr>
+                    {% endpartialdef %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+{% endblock content %}
 
 {% block extra_js %}
 <script>
     document.querySelector('input[type="datetime-local"]').removeAttribute('placeholder');
 </script>
-{% endblock %}
+<script src="{% static 'js/alpine.min.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof Alpine === 'undefined') {
+            console.error('Alpine.js not loaded!');
+        } else {
+            console.log('Alpine.js is available');
+        }
+    });
+</script>
+{% endblock extra_js %}
