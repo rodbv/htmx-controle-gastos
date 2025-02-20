@@ -75,9 +75,7 @@
                             <td>{{ entry.title }}</td>
                             <td>{{ entry.type_badge }}</td>
                             <td class="text-end {{ entry.type|lower }}" aria-label="{% if entry.type == 'DEBIT' %}Débito{% else %}Crédito{% endif %} de {{ entry.amount_display }}">
-                                {% if entry.type == "DEBIT" %}({% endif %}
                                 {{ entry.amount_display }}
-                                {% if entry.type == "DEBIT" %}){% endif %}
                             </td>
                         </tr>
                         {% endfor %}
