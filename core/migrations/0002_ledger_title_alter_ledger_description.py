@@ -4,21 +4,20 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0001_initial'),
+        ("core", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='ledger',
-            name='title',
-            field=models.CharField(default='oi', max_length=255),
+            model_name="ledger",
+            name="title",
+            field=models.CharField(default="oi", max_length=255),
             preserve_default=False,
         ),
         migrations.AlterField(
-            model_name='ledger',
-            name='description',
+            model_name="ledger",
+            name="description",
             field=models.TextField(blank=True, null=True),
         ),
     ]

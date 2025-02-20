@@ -4,15 +4,16 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0002_ledger_title_alter_ledger_description'),
+        ("core", "0002_ledger_title_alter_ledger_description"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='ledger',
-            name='type',
-            field=models.CharField(choices=[('CREDIT', 'Credit'), ('DEBIT', 'Debit')], max_length=6),
+            model_name="ledger",
+            name="type",
+            field=models.CharField(
+                choices=[("CREDIT", "Credit"), ("DEBIT", "Debit")], max_length=6
+            ),
         ),
     ]
