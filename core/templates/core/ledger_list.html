@@ -10,215 +10,81 @@
     <title>Controle Financeiro</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
-    <style>
-        :root {
-            --primary-color: #0066FF;
-            --success-color: #00A86B;
-            --danger-color: #FF3B30;
-            --background-color: #F2F7F5;
-            --card-background: #FFFFFF;
-            --text-primary: #1A1D1F;
-            --text-secondary: #6F767E;
-            --border-color: #EFEFEF;
-            --shadow: 0 1px 3px rgba(16, 24, 40, 0.1);
-            --font-base: 16px;
-            --font-lg: 18px;
-            --font-xl: 24px;
-        }
-
-        body {
-            font-family: 'Roboto', -apple-system, system-ui, sans-serif;
-            background-color: var(--background-color);
-            color: var(--text-primary);
-            -webkit-font-smoothing: antialiased;
-            font-size: var(--font-base);
-        }
-
-        .container {
-            max-width: 1200px;
-            padding: 1.5rem;
-        }
-
-        /* Card styles */
-        .card-base {
-            background: var(--card-background);
-            padding: 1.25rem;
-            border-radius: 0;
-            box-shadow: var(--shadow);
-        }
-
-        .balance-box {
-            composes: card-base;
-            padding: 0.75rem 1.25rem;
-        }
-
-        .form-card {
-            composes: card-base;
-            margin-bottom: 1.5rem;
-        }
-
-        /* Typography */
-        h1 {
-            font-size: var(--font-xl);
-            font-weight: 700;
-        }
-
-        .balance-label {
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .balance-value {
-            font-size: var(--font-xl);
-            font-weight: 700;
-        }
-
-        /* Form styles */
-        .form-row {
-            display: flex;
-            gap: 1.5rem;
-            align-items: flex-end;
-        }
-
-        .form-group {
-            flex: 1;
-        }
-
-        .form-group:last-child {
-            flex: 0 0 100px;
-        }
-
-        .form-label {
-            font-weight: 500;
-            margin-bottom: 0.5rem;
-        }
-
-        .form-control, .form-select {
-            font-family: 'Roboto', sans-serif;
-            border-color: var(--border-color);
-            height: 44px;
-            font-size: var(--font-base);
-            border-radius: 0;
-            padding: 0.5rem 0.75rem;
-        }
-
-        .form-control:focus, .form-select:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
-        }
-
-        /* Button styles */
-        .btn-primary {
-            font-family: 'Roboto', sans-serif;
-            background: var(--primary-color);
-            border: none;
-            height: 44px;
-            font-weight: 500;
-            border-radius: 0;
-        }
-
-        /* Table styles */
-        .table {
-            composes: card-base;
-            margin: 0;
-        }
-
-        .table thead {
-            background: var(--primary-color);
-            color: white;
-        }
-
-        .table th, .table td {
-            padding: 1rem;
-            font-size: var(--font-base);
-        }
-
-        .table th {
-            font-weight: 500;
-            border: none;
-        }
-
-        .table td {
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .table-striped > tbody > tr:nth-of-type(odd) {
-            background-color: #EBF3F0;
-        }
-
-        /* Colors */
-        .credit { color: var(--success-color) !important; }
-        .debit { color: var(--danger-color) !important; }
-
-        /* Column widths */
-        .col-date { width: 150px; }
-        .col-type { width: 120px; }
-        .col-amount { width: 120px; }
-    </style>
+    <link rel="stylesheet" href="{% static 'core/css/styles.css' %}">
 </head>
 <body>
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div class="container" role="document">
+        <header class="d-flex justify-content-between align-items-center mb-4" role="banner">
             <h1>Controle Financeiro</h1>
-            <div class="balance-box">
-                <div class="balance-label">Saldo</div>
-                <div class="balance-value {% if balance >= 0 %}credit{% else %}debit{% endif %}">
+            <aside class="balance-box" aria-label="Saldo atual">
+                <div class="balance-label" id="balance-label">Saldo</div>
+                <output
+                    class="balance-value {% if balance >= 0 %}credit{% else %}debit{% endif %}"
+                    aria-labelledby="balance-label"
+                >
                     {% if balance < 0 %}({% endif %}
                     {{ balance|format_currency }}
                     {% if balance < 0 %}){% endif %}
-                </div>
-            </div>
-        </div>
+                </output>
+            </aside>
+        </header>
 
-        <form method="post" class="form-card">
-            {% csrf_token %}
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label" for="{{ form.title.id_for_label }}">Título</label>
-                    {{ form.title|attr:"class:form-control" }}
+        <main id="main-content">
+            <form method="post" class="form-card" aria-label="Adicionar transação">
+                {% csrf_token %}
+                <div class="form-row" role="group" aria-label="Formulário de transação">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.title.id_for_label }}">Título</label>
+                        {{ form.title|attr:"class:form-control" }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.amount.id_for_label }}">Valor</label>
+                        {{ form.amount|attr:"class:form-control" }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.type.id_for_label }}">Tipo</label>
+                        {{ form.type|attr:"class:form-select" }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.timestamp.id_for_label }}">Data</label>
+                        {{ form.timestamp|attr:"class:form-control" }}
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary w-100">Adicionar</button>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="{{ form.amount.id_for_label }}">Valor</label>
-                    {{ form.amount|attr:"class:form-control" }}
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="{{ form.type.id_for_label }}">Tipo</label>
-                    {{ form.type|attr:"class:form-select" }}
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="{{ form.timestamp.id_for_label }}">Data</label>
-                    {{ form.timestamp|attr:"class:form-control" }}
-                </div>
-                <div class="form-group">
-                    <button type="submit" class="btn btn-primary w-100">Adicionar</button>
-                </div>
-            </div>
-        </form>
+            </form>
 
-        <table class="table table-striped mb-0">
-            <thead>
-                <tr>
-                    <th class="col-date">Data</th>
-                    <th>Título</th>
-                    <th class="col-type">Tipo</th>
-                    <th class="col-amount text-end">Valor</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for entry in ledger_entries %}
-                <tr>
-                    <td>{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
-                    <td>{{ entry.title }}</td>
-                    <td>{{ entry.type_badge }}</td>
-                    <td class="text-end {{ entry.type|lower }}">
-                        {% if entry.type == "DEBIT" %}({% endif %}
-                        {{ entry.amount_display }}
-                        {% if entry.type == "DEBIT" %}){% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+            <section aria-label="Lista de transações">
+                <table class="table table-striped mb-0" aria-label="Histórico de transações">
+                    <caption class="visually-hidden">Lista de transações financeiras</caption>
+                    <thead>
+                        <tr>
+                            <th class="col-date" scope="col">Data</th>
+                            <th scope="col">Título</th>
+                            <th class="col-type" scope="col">Tipo</th>
+                            <th class="col-amount text-end" scope="col">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in ledger_entries %}
+                        <tr>
+                            <td>{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
+                            <td>{{ entry.title }}</td>
+                            <td>{{ entry.type_badge }}</td>
+                            <td class="text-end {{ entry.type|lower }}" aria-label="{% if entry.type == 'DEBIT' %}Débito{% else %}Crédito{% endif %} de {{ entry.amount_display }}">
+                                {% if entry.type == "DEBIT" %}({% endif %}
+                                {{ entry.amount_display }}
+                                {% if entry.type == "DEBIT" %}){% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
     </div>
 
     <script>

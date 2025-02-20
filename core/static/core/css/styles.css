@@ -1,0 +1,148 @@
+:root {
+    --primary-color: #0066ff;
+    --success-color: #00a86b;
+    --danger-color: #ff3b30;
+    --background-color: #f2f7f5;
+    --card-background: #ffffff;
+    --text-primary: #1a1d1f;
+    --text-secondary: #4a4e51;
+    --border-color: #efefef;
+    --shadow: 0 1px 3px rgba(16, 24, 40, 0.1);
+    --focus-ring: 0 0 0 3px rgba(0, 102, 255, 0.4);
+}
+
+body {
+    font-family:
+        "Roboto",
+        -apple-system,
+        system-ui,
+        sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    max-width: 1200px;
+    padding: 1.5rem;
+}
+
+/* Card styles */
+.card-base {
+    background: var(--card-background);
+    padding: 1.25rem;
+    border-radius: 0;
+    box-shadow: var(--shadow);
+}
+
+.balance-box {
+    composes: card-base;
+    padding: 1rem 1.5rem;
+}
+
+.form-card {
+    composes: card-base;
+    margin-bottom: 1.5rem;
+}
+
+.balance-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.balance-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* Form styles */
+.form-row {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-end;
+}
+
+.form-group {
+    flex: 1;
+}
+
+.form-group:last-child {
+    flex: 0 0 100px;
+}
+
+/* Override Bootstrap defaults */
+.form-control,
+.form-select,
+.btn {
+    font-family: "Roboto", sans-serif;
+    border-radius: 0;
+    height: 44px;
+}
+
+.form-control:focus,
+.form-select:focus,
+.btn:focus {
+    box-shadow: var(--focus-ring);
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border: none;
+}
+
+/* Table styles */
+.table {
+    composes: card-base;
+    margin: 0;
+}
+
+.table thead {
+    background: var(--primary-color);
+    color: white;
+}
+
+.table td {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) {
+    background-color: #ebf3f0;
+}
+
+/* Colors */
+.credit {
+    color: var(--success-color) !important;
+}
+
+.debit {
+    color: var(--danger-color) !important;
+}
+
+/* Column widths */
+.col-date {
+    width: 150px;
+}
+
+.col-type,
+.col-amount {
+    width: 120px;
+}
+
+/* Accessibility */
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    padding: 8px;
+    z-index: 100;
+    background: var(--primary-color);
+    color: white;
+    transition: top 0.2s;
+}
+
+.skip-link:focus {
+    top: 0;
+}
