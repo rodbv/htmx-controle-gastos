@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_extensions",
+    "template_partials",
     "core",
     "django_browser_reload",
 ]
@@ -51,6 +52,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django_browser_reload.middleware.BrowserReloadMiddleware",
+    "django_htmx.middleware.HtmxMiddleware",
 ]
 
 ROOT_URLCONF = "controle_gastos.urls"
@@ -132,7 +134,8 @@ TIME_FORMAT = "H:i"
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [
-    BASE_DIR / "core/static",
+    BASE_DIR / "static",  # For project-wide static files (like bootstrap)
+    BASE_DIR / "core/static",  # For app-specific static files
 ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
