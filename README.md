@@ -42,7 +42,11 @@ pre-commit run --all-files  # Executa em todos os arquivos
 
 4. Rodar servidor:
 ```bash
+# Servidor normal
 uv python manage.py runserver
+
+# Ou com hot reload e debugger
+uv python manage.py runserver_plus
 ```
 
 ## Testes
