@@ -28,10 +28,10 @@ source .venv/bin/activate
 uv pip install .
 ```
 
-2. Configurar banco de dados:
+2. Configurar banco de dados e rodar servidor:
 ```bash
-uv python manage.py migrate
-uv python manage.py createsuperuser
+just mi  # Roda as migrações
+just run  # Inicia o servidor de desenvolvimento
 ```
 
 3. Configurar pre-commit:
@@ -40,20 +40,13 @@ pre-commit install  # Instala os hooks do git
 pre-commit run --all-files  # Executa em todos os arquivos
 ```
 
-4. Rodar servidor:
-```bash
-# Servidor normal
-uv python manage.py runserver
-
-# Ou com hot reload e debugger
-uv python manage.py runserver_plus
-```
-
 ## Testes
 
 ```bash
-uv python -m pytest
+just test  # Roda os testes
 ```
+
+Para ver todos os comandos disponíveis, execute `just` sem parâmetros.
 
 ## Estrutura do Projeto
 
