@@ -1,7 +1,10 @@
+from http import HTTPStatus
+
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_http_methods
 
 from .forms import LedgerForm
 from .models import Ledger
@@ -44,3 +47,18 @@ def get_balance(request: HttpRequest) -> HttpResponse:
     return render(
         request, "core/ledger_list.html#balance_display", {"balance": balance}
     )
+
+
+@login_required
+@require_http_methods(["DELETE"])
+def delete_transaction(request: HttpRequest, pk: int) -> HttpResponse:
+    try:
+        transaction = Ledger.objects.get(pk=pk, user=request.user)
+        transaction.delete()
+
+        response = HttpResponse(status=HTTPStatus.OK)
+        response["HX-Trigger"] = "balance-update"
+        return response
+
+    except Ledger.DoesNotExist:
+        return HttpResponse(status=HTTPStatus.NOT_FOUND)

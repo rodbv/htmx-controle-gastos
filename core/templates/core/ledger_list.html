@@ -57,6 +57,7 @@
                 <th scope="col">Título</th>
                 <th class="col-type" scope="col">Tipo</th>
                 <th class="col-amount text-end" scope="col">Valor</th>
+                <th class="col-actions text-end" scope="col">Ações</th>
             </tr>
         </thead>
         <tbody>
@@ -68,6 +69,17 @@
                         <td>{{ entry.type_badge }}</td>
                         <td class="text-end {{ entry.type|lower }}">
                             {{ entry.amount_display }}
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-danger btn-sm"
+                                    hx-delete="{% url 'delete_transaction' entry.pk %}"
+                                    hx-target="closest tr"
+                                    hx-swap="delete"
+                                    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                                    hx-confirm="Tem certeza que deseja excluir esta transação?"
+                                    title="Excluir">
+                                ✕
+                            </button>
                         </td>
                     </tr>
                 {% endpartialdef %}
