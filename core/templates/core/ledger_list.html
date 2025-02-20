@@ -2,6 +2,9 @@
 {% load core_extras %}
 {% load partials %}
 
+<!-- Add this in the head section via base.html or here -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0">
+
 {% block header_extra %}
     <div hx-get="{% url 'get_balance' %}"
          hx-trigger="balance-update from:body"
@@ -71,14 +74,14 @@
                             {{ entry.amount_display }}
                         </td>
                         <td class="text-end">
-                            <button class="btn btn-danger btn-sm"
+                            <button class="btn btn-icon"
                                     hx-delete="{% url 'delete_transaction' entry.pk %}"
                                     hx-target="closest tr"
                                     hx-swap="delete"
                                     hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
                                     hx-confirm="Tem certeza que deseja excluir esta transação?"
                                     title="Excluir">
-                                ✕
+                                <span class="material-symbols-rounded">delete_outline</span>
                             </button>
                         </td>
                     </tr>

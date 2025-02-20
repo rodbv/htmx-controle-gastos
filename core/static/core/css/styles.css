@@ -146,3 +146,57 @@ body {
 .skip-link:focus {
     top: 0;
 }
+
+/* Delete button styles */
+.delete-btn {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--danger-color);
+    background: transparent;
+    opacity: 0.6;
+    transition: all 0.2s ease;
+}
+
+.delete-btn:hover {
+    opacity: 1;
+    background: var(--danger-color);
+    border-color: var(--danger-color);
+}
+
+/* Make table row hover show delete button more clearly */
+.table tbody tr:hover .delete-btn {
+    opacity: 1;
+}
+
+/* Icon button styles */
+.btn-icon {
+    padding: 0.4rem;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    line-height: 1;
+    opacity: 0.6;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon:hover {
+    opacity: 1;
+    color: var(--danger-color);
+    background: rgba(255, 59, 48, 0.1); /* danger color with opacity */
+}
+
+.material-symbols-rounded {
+    font-size: 20px;
+    font-variation-settings:
+        "wght" 300,
+        "FILL" 0,
+        "GRAD" 0,
+        "opsz" 24;
+}
+
+/* Make table row hover show delete button more clearly */
+.table tbody tr:hover .btn-icon {
+    opacity: 1;
+}
