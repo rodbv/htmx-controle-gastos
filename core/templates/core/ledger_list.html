@@ -16,28 +16,33 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>💸 Controle Financeiro v2</h1>
 
-        <div hx-get="{% url 'get_balance' %}"
-             hx-trigger="balance-update from:body"
-             hx-swap="innerHTML">
-            {% partialdef balance_display inline %}
-                <div class="balance-label">Saldo 💰</div>
-                <output class="balance-value {% if balance >= 0 %}credit{% else %}debit{% endif %}">
-                    {% if balance < 0 %}({% endif %}
-                    {{ balance|format_currency }}
-                    {% if balance < 0 %}){% endif %}
-                </output>
-            {% endpartialdef %}
-        </div>
-    </div>
+        <div class="d-flex align-items-center gap-3">
+            <div hx-get="{% url 'get_balance' %}"
+                 hx-trigger="balance-update from:body"
+                 hx-swap="innerHTML">
+                {% partialdef balance_display inline %}
+                    <div class="balance-label">Saldo 💰</div>
+                    <output class="balance-value {% if balance >= 0 %}credit{% else %}debit{% endif %}">
+                        {% if balance < 0 %}({% endif %}
+                        {{ balance|format_currency }}
+                        {% if balance < 0 %}){% endif %}
+                    </output>
+                {% endpartialdef %}
+            </div>
 
-    <!-- Mode toggle -->
-    <div class="d-flex justify-content-end mb-3">
-        <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="readOnlySwitch"
-                   x-model="readOnly">
-            <label class="form-check-label" for="readOnlySwitch">
-                <span x-text="readOnly ? 'Modo Leitura' : 'Modo Edição'"></span>
-            </label>
+            <button class="btn btn-icon"
+                    x-on:click="readOnly = !readOnly"
+                    :title="readOnly ? 'Modo Leitura' : 'Modo Edição'"
+                    :aria-label="readOnly ? 'Alternar para modo edição' : 'Alternar para modo leitura'"
+                    aria-pressed="false"
+                    x-bind:aria-pressed="readOnly"
+                    role="switch">
+                <span class="material-symbols-rounded"
+                      x-text="readOnly ? 'lock' : 'lock_open'"
+                      :class="readOnly ? 'text-danger' : 'text-success'"
+                      aria-hidden="true">
+                </span>
+            </button>
         </div>
     </div>
 
@@ -95,15 +100,24 @@
                                 {{ entry.amount_display }}
                             </td>
                             <td class="text-end" x-show="!readOnly">
-                                <button class="btn btn-icon"
-                                        hx-delete="{% url 'delete_transaction' entry.pk %}"
-                                        hx-target="closest tr"
-                                        hx-swap="delete"
-                                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-                                        hx-confirm="Tem certeza que deseja excluir esta transação?"
-                                        title="Excluir">
-                                    <span class="material-symbols-rounded">delete_outline</span>
-                                </button>
+                                <div class="btn-group">
+                                    <button class="btn btn-icon"
+                                            hx-get="{% url 'edit_transaction' entry.pk %}"
+                                            hx-target="closest tr"
+                                            hx-swap="outerHTML"
+                                            title="Editar">
+                                        <span class="material-symbols-rounded">edit</span>
+                                    </button>
+                                    <button class="btn btn-icon text-danger"
+                                            hx-delete="{% url 'delete_transaction' entry.pk %}"
+                                            hx-target="closest tr"
+                                            hx-swap="delete"
+                                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                                            hx-confirm="Tem certeza que deseja excluir esta transação?"
+                                            title="Excluir">
+                                        <span class="material-symbols-rounded">delete_outline</span>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     {% endpartialdef %}
@@ -112,6 +126,47 @@
         </table>
     </section>
 </div>
+
+{% partialdef transaction_form %}
+    <tr class="edit-form-row">
+        <td colspan="5">
+            <form class="row g-2 align-items-end"
+                  hx-put="{% url 'edit_transaction' entry.pk %}"
+                  hx-target="closest tr"
+                  hx-swap="outerHTML"
+                  hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+                <div class="col">
+                    {{ form.timestamp|attr:"class:form-control" }}
+                </div>
+                <div class="col">
+                    {{ form.title|attr:"class:form-control,autofocus:true" }}
+                </div>
+                <div class="col">
+                    {{ form.amount|attr:"class:form-control" }}
+                </div>
+                <div class="col">
+                    {{ form.type|attr:"class:form-select" }}
+                </div>
+                <div class="col-auto">
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-icon"
+                                title="Salvar">
+                            <span class="material-symbols-rounded">save</span>
+                        </button>
+                        <button type="button" class="btn btn-icon"
+                                hx-get="{% url 'transaction_details' entry.pk %}"
+                                hx-target="closest tr"
+                                hx-swap="outerHTML"
+                                title="Cancelar">
+                            <span class="material-symbols-rounded">close</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </td>
+    </tr>
+{% endpartialdef %}
+
 {% endblock content %}
 
 {% block extra_js %}
