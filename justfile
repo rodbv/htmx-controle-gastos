@@ -1,19 +1,22 @@
 # List all available commands
 default:
-    @just --list
+    just --list
+
+install:
+    uv sync
 
 # Django management commands
 mm:
-    python manage.py makemigrations
+    uv run python manage.py makemigrations
 
 mi:
-    python manage.py migrate
+    uv run python manage.py migrate
 
 run:
-    python manage.py runserver_plus
+    uv run python manage.py runserver_plus
 
 shell:
-    python manage.py shell_plus
+    uv run python manage.py shell_plus
 
 # Testing commands
 test *args:
@@ -24,7 +27,7 @@ tw:
 
 # Collect static files
 static:
-    python manage.py collectstatic --noinput
+    uv run python manage.py collectstatic --noinput
 
 # Clean pyc files and cache
 clean:
