@@ -4,6 +4,8 @@
 
 A simple expense tracking application built with Django and HTMX, created as a demonstration for Python Floripa #83 meetup. The project showcases how to build modern web applications with real-time updates using Django + HTMX.
 
+> Looking for a simpler version? Check out the [v1-pure-html branch](https://github.com/rochacbruno/controle_gastos/tree/v1-pure-html) that uses pure HTML without HTMX.
+
 ## Stack
 
 - Django 5.1
@@ -25,7 +27,7 @@ A simple expense tracking application built with Django and HTMX, created as a d
 ```bash
 uv venv .venv
 source .venv/bin/activate
-uv pip install .
+just install
 ```
 
 2. Setup database:

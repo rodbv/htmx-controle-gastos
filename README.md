@@ -4,6 +4,8 @@
 
 Uma aplicação simples de controle financeiro construída com Django e HTMX, criada como demonstração para o Python Floripa #83. O projeto mostra como construir aplicações web modernas com atualizações em tempo real usando Django + HTMX.
 
+> Procurando uma versão mais simples? Confira a [branch v1-pure-html](https://github.com/rochacbruno/controle_gastos/tree/v1-pure-html) que usa apenas HTML puro sem HTMX.
+
 ## Stack
 
 - Django 5.1
@@ -25,7 +27,7 @@ Uma aplicação simples de controle financeiro construída com Django e HTMX, cr
 ```bash
 uv venv .venv
 source .venv/bin/activate
-uv pip install .
+just install
 ```
 
 2. Configurar banco de dados e rodar servidor:
