@@ -1,0 +1,8 @@
+<tr>
+    <td>{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
+    <td>{{ entry.title }}</td>
+    <td>{{ entry.type_badge }}</td>
+    <td class="text-end {{ entry.type|lower }}">
+        {{ entry.amount_display }}
+    </td>
+</tr>

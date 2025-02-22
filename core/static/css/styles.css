@@ -1,0 +1,27 @@
+/* Toggle switch styles */
+.form-switch {
+    padding-left: 2.5em; /* Halved from 5em */
+}
+
+.form-switch .form-check-input {
+    width: 2em; /* Halved from 4em */
+    height: 1em; /* Halved from 2em */
+    margin-left: -2.5em; /* Halved from -5em */
+    cursor: pointer;
+    border-width: 1px; /* Reduced from 2px */
+}
+
+.form-check-label {
+    font-size: 1em; /* Reduced from 1.2em */
+    padding-left: 0.4em; /* Halved from 0.8em */
+    cursor: pointer;
+}
+
+/* Adjust the switch appearance */
+.form-switch .form-check-input:checked {
+    background-size: 0.75em; /* Halved from 1.5em */
+}
+
+[x-cloak] {
+    display: none !important;
+}

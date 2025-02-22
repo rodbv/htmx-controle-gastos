@@ -2,6 +2,9 @@
 default:
     @just --list
 
+install:
+    uv sync
+
 # Django management commands
 mm:
     python manage.py makemigrations
