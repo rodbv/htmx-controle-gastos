@@ -91,3 +91,7 @@ The project uses pre-commit to maintain code quality:
 
 ---
 Created for Python Floripa #83 meetup
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

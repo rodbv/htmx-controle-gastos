@@ -84,3 +84,7 @@ O projeto usa pre-commit para manter a qualidade do código:
 
 ---
 Criado para o Python Floripa #83
+
+## Licença
+
+Este projeto está licenciado sob a [Licença MIT](LICENSE).
