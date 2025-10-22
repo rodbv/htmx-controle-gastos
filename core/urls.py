@@ -3,5 +3,5 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path("", views.ledger_list, name="ledger_list"),
+    path("", views.conta_list, name="conta_list"),
 ]

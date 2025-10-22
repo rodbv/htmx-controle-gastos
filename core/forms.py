@@ -1,30 +1,30 @@
 from django import forms
 
-from .models import Ledger
+from .models import Conta
 
 
-class LedgerForm(forms.ModelForm):
+class ContaForm(forms.ModelForm):
     class Meta:
-        model = Ledger
-        fields = ["title", "amount", "type", "timestamp"]
+        model = Conta
+        fields = ["titulo", "valor", "tipo", "data"]
         widgets = {
-            "title": forms.TextInput(
+            "titulo": forms.TextInput(
                 attrs={
-                    "placeholder": "Enter title",
+                    "placeholder": "Digite o título",
                 }
             ),
-            "amount": forms.NumberInput(
+            "valor": forms.NumberInput(
                 attrs={
                     "placeholder": "0,00",
                     "step": "0.01",
                 }
             ),
-            "timestamp": forms.DateTimeInput(
+            "data": forms.DateTimeInput(
                 attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"
             ),
-            "type": forms.Select(
+            "tipo": forms.Select(
                 attrs={
-                    "placeholder": "Select type",
+                    "placeholder": "Selecione o tipo",
                 }
             ),
         }

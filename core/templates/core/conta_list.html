@@ -2,6 +2,7 @@
 {% load core_extras %}
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,6 +13,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
     <link rel="stylesheet" href="{% static 'core/css/styles.css' %}">
 </head>
+
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -21,10 +23,8 @@
             <aside class="balance-box">
                 <div class="balance-label">Saldo 💰</div>
                 <output class="balance-value {% if balance >= 0 %}credit{% else %}debit{% endif %}">
-                    {% if balance < 0 %}({% endif %}
-                    {{ balance|format_currency }}
-                    {% if balance < 0 %}){% endif %}
-                </output>
+                    {% if balance < 0 %}({% endif %} {{ balance|format_currency }} {% if balance < 0 %}){% endif %}
+                        </output>
             </aside>
         </header>
 
@@ -33,20 +33,20 @@
                 {% csrf_token %}
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label" for="{{ form.title.id_for_label }}">Título</label>
-                        {{ form.title|attr:"class:form-control" }}
+                        <label class="form-label" for="{{ form.titulo.id_for_label }}">Título</label>
+                        {{ form.titulo|attr:"class:form-control" }}
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="{{ form.amount.id_for_label }}">Valor</label>
-                        {{ form.amount|attr:"class:form-control" }}
+                        <label class="form-label" for="{{ form.valor.id_for_label }}">Valor</label>
+                        {{ form.valor|attr:"class:form-control" }}
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="{{ form.type.id_for_label }}">Tipo</label>
-                        {{ form.type|attr:"class:form-select" }}
+                        <label class="form-label" for="{{ form.tipo.id_for_label }}">Tipo</label>
+                        {{ form.tipo|attr:"class:form-select" }}
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="{{ form.timestamp.id_for_label }}">Data</label>
-                        {{ form.timestamp|attr:"class:form-control" }}
+                        <label class="form-label" for="{{ form.data.id_for_label }}">Data</label>
+                        {{ form.data|attr:"class:form-control" }}
                     </div>
                     <div class="form-group">
                         <button type="submit" class="btn btn-primary w-100">Adicionar</button>
@@ -65,13 +65,13 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for entry in ledger_entries %}
+                        {% for transacao in transacoes %}
                         <tr>
-                            <td>{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
-                            <td>{{ entry.title }}</td>
-                            <td>{{ entry.type_badge }}</td>
-                            <td class="text-end {{ entry.type|lower }}">
-                                {{ entry.amount_display }}
+                            <td>{{ transacao.data|date:"Y-m-d H:i" }}</td>
+                            <td>{{ transacao.titulo }}</td>
+                            <td>{{ transacao.tipo_badge }}</td>
+                            <td class="text-end {{ transacao.tipo|lower }}">
+                                {{ transacao.valor_formatado }}
                             </td>
                         </tr>
                         {% endfor %}
@@ -85,4 +85,5 @@
         document.querySelector('input[type="datetime-local"]').removeAttribute('placeholder');
     </script>
 </body>
+
 </html>
