@@ -1,89 +1,151 @@
-{% load static %}
+{% extends "core/base.html" %}
 {% load core_extras %}
-<!DOCTYPE html>
-<html lang="pt-BR">
+{% load partials %}
+{% load static %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Sistema de controle de gastos e receitas">
-    <meta name="keywords" content="finanças, gastos, receitas, controle financeiro">
-    <title>Controle Financeiro</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
-    <link rel="stylesheet" href="{% static 'core/css/styles.css' %}">
-</head>
+{% block extra_head %}
+<!-- Material Icons -->
+<link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0">
+<!-- Custom styles -->
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+{% endblock extra_head %}
 
-<body>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+{% block content %}
+<div x-data="{ readOnly: false }" x-cloak>
+    <!-- Header with title and balance -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>💸 Controle Financeiro v2</h1>
 
-    <div class="container">
-        <header class="d-flex justify-content-between align-items-center mb-4">
-            <h1>💸 Controle Financeiro v1</h1>
-            <aside class="balance-box">
+        <div class="d-flex align-items-center gap-3">
+            <div hx-get="{% url 'get_balance' %}" hx-trigger="balance-update from:body" hx-swap="innerHTML">
+                {% partialdef balance_display inline %}
                 <div class="balance-label">Saldo 💰</div>
                 <output class="balance-value {% if balance >= 0 %}credit{% else %}debit{% endif %}">
                     {% if balance < 0 %}({% endif %} {{ balance|format_currency }} {% if balance < 0 %}){% endif %}
                         </output>
-            </aside>
-        </header>
+                        {% endpartialdef %}
+            </div>
 
-        <main id="main-content">
-            <form method="post" class="form-card">
-                {% csrf_token %}
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label" for="{{ form.titulo.id_for_label }}">Título</label>
-                        {{ form.titulo|attr:"class:form-control" }}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="{{ form.valor.id_for_label }}">Valor</label>
-                        {{ form.valor|attr:"class:form-control" }}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="{{ form.tipo.id_for_label }}">Tipo</label>
-                        {{ form.tipo|attr:"class:form-select" }}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="{{ form.data.id_for_label }}">Data</label>
-                        {{ form.data|attr:"class:form-control" }}
-                    </div>
-                    <div class="form-group">
-                        <button type="submit" class="btn btn-primary w-100">Adicionar</button>
-                    </div>
-                </div>
-            </form>
-
-            <section>
-                <table class="table table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th class="col-date" scope="col">Data</th>
-                            <th scope="col">Título</th>
-                            <th class="col-type" scope="col">Tipo</th>
-                            <th class="col-amount text-end" scope="col">Valor</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for transacao in transacoes %}
-                        <tr>
-                            <td>{{ transacao.data|date:"Y-m-d H:i" }}</td>
-                            <td>{{ transacao.titulo }}</td>
-                            <td>{{ transacao.tipo_badge }}</td>
-                            <td class="text-end {{ transacao.tipo|lower }}">
-                                {{ transacao.valor_formatado }}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </section>
-        </main>
+            <button class="btn btn-icon" x-on:click="readOnly = !readOnly"
+                :title="readOnly ? 'Modo Leitura' : 'Modo Edição'"
+                :aria-label="readOnly ? 'Alternar para modo edição' : 'Alternar para modo leitura'" aria-pressed="false"
+                x-bind:aria-pressed="readOnly" role="switch">
+                <span class="material-symbols-rounded" x-text="readOnly ? 'lock' : 'lock_open'"
+                    :class="readOnly ? 'text-danger' : 'text-success'" aria-hidden="true">
+                </span>
+            </button>
+        </div>
     </div>
 
-    <script>
-        document.querySelector('input[type="datetime-local"]').removeAttribute('placeholder');
-    </script>
-</body>
+    <form method="post" class="form-card" x-show="!readOnly" hx-post="{% url 'conta_list' %}" hx-target="tbody"
+        hx-swap="afterbegin" hx-trigger="submit"
+        hx-on::after-request="if(event.detail.successful) { this.reset(); this.querySelector('#{{ form.titulo.id_for_label }}').focus(); }">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="{{ form.titulo.id_for_label }}">Título</label>
+                {{ form.titulo|attr:"class:form-control,autofocus:true" }}
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.valor.id_for_label }}">Valor</label>
+                {{ form.valor|attr:"class:form-control" }}
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.tipo.id_for_label }}">Tipo</label>
+                {{ form.tipo|attr:"class:form-select" }}
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.data.id_for_label }}">Data</label>
+                {{ form.data|attr:"class:form-control" }}
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary w-100">Adicionar</button>
+            </div>
+        </div>
+    </form>
 
-</html>
+    <section>
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th class="col-date" scope="col">Data</th>
+                    <th scope="col">Título</th>
+                    <th class="col-type" scope="col">Tipo</th>
+                    <th class="col-amount text-end" scope="col">Valor</th>
+                    <th class="col-actions text-end" scope="col" x-show="!readOnly">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transacao in transacoes %}
+                {% partialdef transaction_row inline %}
+                <tr>
+                    <td>{{ transacao.data|date:"Y-m-d H:i" }}</td>
+                    <td>{{ transacao.titulo }}</td>
+                    <td>{{ transacao.tipo_badge }}</td>
+                    <td class="text-end {{ transacao.tipo|lower }}">
+                        {{ transacao.valor_formatado }}
+                    </td>
+                    <td class="text-end" x-show="!readOnly">
+                        <div class="btn-group">
+                            <button class="btn btn-icon" hx-get="{% url 'edit_transaction' transacao.pk %}"
+                                hx-target="closest tr" hx-swap="outerHTML" title="Editar">
+                                <span class="material-symbols-rounded">edit</span>
+                            </button>
+                            <button class="btn btn-icon text-danger"
+                                hx-delete="{% url 'delete_transaction' transacao.pk %}" hx-target="closest tr"
+                                hx-swap="delete" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                                hx-confirm="Tem certeza que deseja excluir esta transação?" title="Excluir">
+                                <span class="material-symbols-rounded">delete_outline</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endpartialdef %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+
+{% partialdef transaction_form %}
+<tr class="edit-form-row">
+    <td colspan="5">
+        <form class="row g-2 align-items-end" hx-put="{% url 'edit_transaction' transacao.pk %}" hx-target="closest tr"
+            hx-swap="outerHTML" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+            <div class="col">
+                {{ form.data|attr:"class:form-control" }}
+            </div>
+            <div class="col">
+                {{ form.titulo|attr:"class:form-control,autofocus:true" }}
+            </div>
+            <div class="col">
+                {{ form.valor|attr:"class:form-control" }}
+            </div>
+            <div class="col">
+                {{ form.tipo|attr:"class:form-select" }}
+            </div>
+            <div class="col-auto">
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-icon" title="Salvar">
+                        <span class="material-symbols-rounded">save</span>
+                    </button>
+                    <button type="button" class="btn btn-icon" hx-get="{% url 'transaction_details' transacao.pk %}"
+                        hx-target="closest tr" hx-swap="outerHTML" title="Cancelar">
+                        <span class="material-symbols-rounded">close</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </td>
+</tr>
+{% endpartialdef %}
+
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+    document.querySelector('input[type="datetime-local"]').removeAttribute('placeholder');
+</script>
+<script src="{% static 'js/alpine.min.js' %}"></script>
+{% endblock extra_js %}

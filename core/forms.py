@@ -7,6 +7,12 @@ class ContaForm(forms.ModelForm):
     class Meta:
         model = Conta
         fields = ["titulo", "valor", "tipo", "data"]
+        labels = {
+            "titulo": "Título",
+            "valor": "Valor", 
+            "tipo": "Tipo",
+            "data": "Data"
+        }
         widgets = {
             "titulo": forms.TextInput(
                 attrs={

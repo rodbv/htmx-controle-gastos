@@ -25,7 +25,7 @@ SECRET_KEY = "django-insecure-qo#0ik3si)21b3+winnsuo&+rskrs6$kb$bustt9*($mo0wy2t
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["testserver", "127.0.0.1", "localhost"]
 
 
 # Application definition
@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_extensions",
+    "template_partials",
     "core",
     "django_browser_reload",
 ]
@@ -51,6 +52,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django_browser_reload.middleware.BrowserReloadMiddleware",
+    "django_htmx.middleware.HtmxMiddleware",
 ]
 
 ROOT_URLCONF = "controle_gastos.urls"
@@ -132,7 +134,8 @@ TIME_FORMAT = "H:i"
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [
-    BASE_DIR / "core/static",
+    BASE_DIR / "static",  # For project-wide static files (like bootstrap)
+    BASE_DIR / "core/static",  # For app-specific static files
 ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
